@@ -27,6 +27,10 @@ os.environ.setdefault("DB_NAME", "ssms_test")
 os.environ.setdefault("JWT_SECRET_KEY", "test-secret")
 os.environ.setdefault("CORS_ORIGINS", "*")
 
+# Faster bcrypt in tests only (4 rounds instead of 12); hashes stay valid bcrypt.
+from passlib.handlers.bcrypt import bcrypt as _bcrypt_handler  # noqa: E402
+_bcrypt_handler.default_rounds = 4
+
 import motor.motor_asyncio  # noqa: E402
 from mongomock_motor import AsyncMongoMockClient  # noqa: E402
 
