@@ -1,14 +1,11 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import axios from 'axios';
 import { Button } from '../components/ui/button';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
 import { toast } from 'sonner';
 import { LogIn, ArrowLeft } from 'lucide-react';
-
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+import { authApi, errorMessage } from '../api/client';
 
 const LoginPage = ({ onLogin, darkMode }) => {
   const navigate = useNavigate();
@@ -21,12 +18,7 @@ const LoginPage = ({ onLogin, darkMode }) => {
     setLoading(true);
 
     try {
-      const response = await axios.post(`${API}/auth/login`, {
-        username,
-        password
-      });
-
-      const { token, user } = response.data;
+      const { token, user } = await authApi.login(username, password);
       onLogin(token, user);
 
       toast.success(`Welcome back, ${user.name}!`);
@@ -38,7 +30,7 @@ const LoginPage = ({ onLogin, darkMode }) => {
         navigate('/dashboard');
       }
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Login failed. Please check your credentials.');
+      toast.error(errorMessage(error, 'Login failed. Please check your credentials.'));
     } finally {
       setLoading(false);
     }

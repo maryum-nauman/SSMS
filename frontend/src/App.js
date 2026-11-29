@@ -7,6 +7,17 @@ import TeacherDashboard from './pages/TeacherDashboard';
 import { Toaster } from './components/ui/sonner';
 import '@/App.css';
 
+// Move Method: the route guard no longer lives (and is re-created) inside App.
+const ProtectedRoute = ({ session, requiredRole, children }) => {
+  if (!session.token || !session.user) {
+    return <Navigate to="/login" replace />;
+  }
+  if (requiredRole && session.user.role !== requiredRole) {
+    return <Navigate to="/" replace />;
+  }
+  return children;
+};
+
 function App() {
   const [token, setToken] = useState(localStorage.getItem('token'));
   const [user, setUser] = useState(null);
@@ -44,15 +55,21 @@ function App() {
     localStorage.removeItem('user');
   };
 
-  const ProtectedRoute = ({ children, requiredRole }) => {
-    if (!token || !user) {
-      return <Navigate to="/login" replace />;
-    }
-    if (requiredRole && user.role !== requiredRole) {
-      return <Navigate to="/" replace />;
-    }
-    return children;
-  };
+  // Extract Class (Data Clumps): values that always travel together become one object each.
+  const session = { token, user, logout: handleLogout };
+  const display = { darkMode, setDarkMode, exhibitionMode };
+
+  // Extract Method: the two dashboard routes differed only in role and page.
+  const dashboardRoute = (path, role, Page) => (
+    <Route
+      path={path}
+      element={
+        <ProtectedRoute session={session} requiredRole={role}>
+          <Page session={session} display={display} />
+        </ProtectedRoute>
+      }
+    />
+  );
 
   return (
     <div className="App">
@@ -78,36 +95,8 @@ function App() {
               <LoginPage onLogin={handleLogin} darkMode={darkMode} />
             }
           />
-          <Route
-            path="/admin"
-            element={
-              <ProtectedRoute requiredRole="admin">
-                <AdminDashboard
-                  user={user}
-                  token={token}
-                  onLogout={handleLogout}
-                  exhibitionMode={exhibitionMode}
-                  darkMode={darkMode}
-                  setDarkMode={setDarkMode}
-                />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard"
-            element={
-              <ProtectedRoute requiredRole="teacher">
-                <TeacherDashboard
-                  user={user}
-                  token={token}
-                  onLogout={handleLogout}
-                  exhibitionMode={exhibitionMode}
-                  darkMode={darkMode}
-                  setDarkMode={setDarkMode}
-                />
-              </ProtectedRoute>
-            }
-          />
+          {dashboardRoute('/admin', 'admin', AdminDashboard)}
+          {dashboardRoute('/dashboard', 'teacher', TeacherDashboard)}
         </Routes>
       </BrowserRouter>
       <Toaster position="top-right" richColors />

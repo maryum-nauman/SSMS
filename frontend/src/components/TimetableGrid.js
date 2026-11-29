@@ -1,5 +1,4 @@
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'];
-const PERIODS = [1, 2, 3, 4, 5, 6, 7, 8];
+import { DAYS, PERIODS } from '../constants/timetable';
 
 const TimetableGrid = ({ schedules, breakAfter, onCellClick, onEmptyCellClick, isRecentChange, isAdmin }) => {
   const getScheduleForCell = (day, period) => {
